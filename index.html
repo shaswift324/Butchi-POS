@@ -1,282 +1,186 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MindSee – Redesign Mockup</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lato:wght@400;500;700&family=Playfair+Display:ital,wght@0,700;1,700&family=Poppins:wght@700&display=swap" rel="stylesheet">
+<title>Order Receipt</title>
 <style>
-  :root {
-    --teal: #5FC1C8;
-    --teal-deep: #1F7F88;
-    --teal-tint: #E3F4F5;
-    --ink: #14303A;
-    --cream: #F6E9D8;
-    --cream-light: #FBF4EA;
-    --white: #FFFFFF;
-    --accent: #E8A33D;   /* warm gold accent (lightbulb / sparks) */
-    --radius: 18px;
-    --shadow: 0 10px 30px rgba(20, 48, 58, .12);
-  }
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body {
-    font-family: 'Inter', system-ui, sans-serif;
-    color: var(--ink);
-    background: var(--cream-light);
-    line-height: 1.5;
-  }
-  a { color: inherit; text-decoration: none; }
-  img { max-width: 100%; display: block; }
+  :root { --bg:#f5f5f4; --card:#fff; --ink:#1c1917; --muted:#78716c; --line:#e7e5e4; --accent:#c2410c; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background:var(--bg); color:var(--ink); }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 16px; display:grid; gap:16px; grid-template-columns: 1fr; }
+  @media (min-width: 800px) { .wrap { grid-template-columns: 1fr 1fr; } }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px; }
+  h1 { font-size:18px; margin:0 0 12px; }
+  label { display:block; font-size:13px; color:var(--muted); margin:12px 0 4px; }
+  input, textarea { width:100%; padding:10px; font-size:16px; border:1px solid var(--line); border-radius:8px; background:#fff; color:var(--ink); }
+  input:focus, textarea:focus { outline:2px solid var(--accent); border-color:transparent; }
+  .row { display:grid; grid-template-columns: 1fr 1fr; gap:12px; }
+  button { padding:12px 16px; font-size:16px; border:0; border-radius:8px; cursor:pointer; background:var(--accent); color:#fff; font-weight:600; }
+  button.secondary { background:#e7e5e4; color:var(--ink); }
+  .actions { display:flex; gap:8px; margin-top:16px; flex-wrap:wrap; }
+  details { margin-top:12px; }
+  summary { cursor:pointer; color:var(--muted); font-size:13px; }
+  .hist { list-style:none; padding:0; margin:8px 0 0; max-height:220px; overflow:auto; }
+  .hist li { display:flex; justify-content:space-between; gap:8px; padding:8px 0; border-bottom:1px solid var(--line); font-size:14px; }
+  .hist a { color:var(--accent); cursor:pointer; text-decoration:underline; }
 
-  /* ---------- Header ---------- */
-  header {
-    --hd-teal: #168F94;
-    --hd-teal-muted: #75A9A5;
-    --hd-gray: #45545A;
-    --hd-btn: #12999D;
-    display: flex; align-items: center; justify-content: space-between;
-    height: 90px; background: #FFF8ED;
-    padding: 0 max(24px, calc((100% - 1240px) / 2 + 24px));
-    gap: 24px; position: relative; z-index: 10;
-    letter-spacing: 0;
-  }
-  .brand { display: flex; align-items: center; gap: 12px; }
-  .brand svg { width: 56px; height: 56px; }
-  .brand-name {
-    font-family: 'Poppins', sans-serif; font-weight: 700; font-size: 30px;
-    line-height: 100%; letter-spacing: 0; color: var(--hd-teal);
-  }
-  .brand-tag {
-    font-family: 'Lato', sans-serif; font-weight: 400; font-size: 11px;
-    line-height: 120%; letter-spacing: 0; color: var(--hd-teal-muted); margin-top: 4px;
-  }
-  nav { display: flex; gap: 32px; }
-  nav a {
-    font-family: 'Lato', sans-serif; font-weight: 500; font-size: 14px;
-    line-height: 100%; letter-spacing: 0; color: var(--hd-gray);
-    padding: 8px 0; border-bottom: 2px solid transparent;
-  }
-  nav a.active { font-weight: 700; color: var(--hd-teal); border-bottom-color: var(--hd-teal); }
-  nav a:hover { color: var(--hd-teal); }
-  header .btn-enroll {
-    font-family: 'Lato', sans-serif; font-weight: 700; font-size: 14px;
-    line-height: 100%; letter-spacing: 0;
-    background: var(--hd-btn); border-color: var(--hd-btn); color: #FFFFFF;
-    padding: 12px 24px; box-shadow: none;
-  }
-  header .btn-enroll:hover { background: var(--hd-teal); border-color: var(--hd-teal); }
-  .menu-btn { display: none; background: none; border: 0; font-size: 1.8rem; cursor: pointer; color: var(--hd-teal); }
+  /* Receipt (80mm thermal-friendly) */
+  #receipt { width:300px; margin:0 auto; font-family: "Courier New", monospace; font-size:13px; line-height:1.4; background:#fff; padding:12px; border:1px dashed var(--line); }
+  #receipt .c { text-align:center; }
+  #receipt .big { font-size:16px; font-weight:700; }
+  #receipt hr { border:0; border-top:1px dashed #000; margin:8px 0; }
+  #receipt .line { display:flex; justify-content:space-between; gap:8px; }
+  #receipt .line span:last-child { text-align:right; }
+  #receipt .total { font-size:16px; font-weight:700; }
+  #receipt .wrapt { white-space:pre-wrap; word-break:break-word; }
 
-  /* ---------- Buttons ---------- */
-  .btn {
-    display: inline-flex; align-items: center; gap: 10px;
-    padding: 14px 26px; border-radius: 999px; font-weight: 600;
-    border: 2px solid var(--teal-deep); transition: .2s; cursor: pointer;
-    font-size: 1rem; font-family: inherit;
-  }
-  .btn-primary { background: var(--teal-deep); color: var(--white); box-shadow: var(--shadow); }
-  .btn-primary:hover { background: var(--ink); border-color: var(--ink); }
-  .btn-outline { background: transparent; color: var(--teal-deep); }
-  .btn-outline:hover { background: var(--teal-tint); }
-  .btn-sm { padding: 10px 22px; }
-
-  /* ---------- Hero ---------- */
-  .hero {
-    position: relative; overflow: hidden;
-    background: linear-gradient(180deg, #FFF8ED 0%, var(--cream) 45%, var(--cream-light) 100%);
-  }
-  .hero::after { /* teal wave */
-    content: ""; position: absolute; right: -10%; top: 12%;
-    width: 65%; height: 85%;
-    background: radial-gradient(ellipse at 70% 40%, var(--teal) 0%, #A6D8D3 55%, transparent 72%);
-    opacity: .55; border-radius: 50% 0 0 50%; z-index: 0;
-  }
-  .hero-inner {
-    position: relative; z-index: 1;
-    max-width: 1240px; margin: 0 auto; padding: 40px 24px 110px;
-    display: grid; grid-template-columns: 1.1fr 1fr; gap: 40px; align-items: center;
-  }
-  .pill {
-    display: inline-block; padding: 8px 20px; border-radius: 999px;
-    border: 1.5px solid #E5D3B8; background: rgba(255,255,255,.6);
-    font-size: .75rem; font-weight: 700; letter-spacing: .18em; color: var(--teal-deep);
-    margin-bottom: 24px;
-  }
-  h1 {
-    font-family: 'Playfair Display', Georgia, serif;
-    font-size: clamp(2.6rem, 6vw, 4.6rem); line-height: 1.05; color: var(--ink);
-  }
-  h1 em { color: var(--teal-deep); font-style: italic; }
-  .hero p.lead { font-size: 1.15rem; max-width: 520px; margin: 24px 0 32px; color: #35505A; }
-  .cta-row { display: flex; flex-wrap: wrap; gap: 16px; }
-
-  .hero-visual { position: relative; min-height: 420px; display: grid; place-items: center; }
-  .photo-frame {
-    width: min(100%, 460px); aspect-ratio: 1 / 1; border-radius: 40% 60% 55% 45% / 50% 45% 55% 50%;
-    overflow: hidden; box-shadow: var(--shadow);
-    background: linear-gradient(135deg, var(--teal-tint), var(--teal));
-    display: grid; place-items: center; color: var(--teal-deep); font-weight: 600; text-align: center;
-  }
-  .photo-frame img { width: 100%; height: 100%; object-fit: cover; }
-  .deco { position: absolute; }
-  .deco.bulb  { left: -2%; top: 16%; width: 80px; }
-  .deco.brain { right: 0; top: 30%; width: 96px; }
-  .deco.spark { right: 14%; top: -2%; width: 70px; }
-
-  /* ---------- Videos ---------- */
-  .videos {
-    position: relative; margin-top: -70px; z-index: 2;
-    max-width: 1240px; margin-inline: auto; padding: 0 24px 80px; text-align: center;
-  }
-  .videos h2 {
-    font-family: 'Playfair Display', Georgia, serif;
-    font-size: clamp(1.9rem, 4vw, 2.8rem);
-  }
-  .videos h2 em { color: var(--teal-deep); }
-  .videos .sub { color: #4C6670; margin: 8px 0 36px; font-size: 1.05rem; }
-  .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; text-align: left; }
-  .card {
-    background: var(--white); border-radius: var(--radius); overflow: hidden;
-    box-shadow: var(--shadow); transition: transform .2s;
-  }
-  .card:hover { transform: translateY(-4px); }
-  .thumb {
-    position: relative; aspect-ratio: 16 / 9;
-    background: linear-gradient(135deg, #cfe9ea, #9ccfd3);
-  }
-  .thumb img { width: 100%; height: 100%; object-fit: cover; }
-  .play {
-    position: absolute; inset: 0; margin: auto; width: 64px; height: 64px;
-    border-radius: 50%; background: rgba(255,255,255,.95); display: grid; place-items: center;
-    box-shadow: 0 6px 16px rgba(0,0,0,.25); border: 0; cursor: pointer;
-  }
-  .play::before {
-    content: ""; margin-left: 4px;
-    border-left: 18px solid var(--ink); border-top: 11px solid transparent; border-bottom: 11px solid transparent;
-  }
-  .card-body { padding: 16px 20px 22px; }
-  .card-body h3 { font-size: 1.1rem; color: var(--ink); }
-  .card-body p { font-size: .92rem; color: #4C6670; margin-top: 4px; }
-
-  footer { text-align: center; padding: 28px; font-size: .85rem; color: #5b737c; background: var(--cream); }
-
-  /* ---------- Responsive ---------- */
-  @media (max-width: 960px) {
-    nav { display: none; position: absolute; top: 90px; left: 0; right: 0; background: #FFF8ED;
-          flex-direction: column; padding: 20px 24px; gap: 14px; box-shadow: var(--shadow); z-index: 10; }
-    nav.open { display: flex; }
-    .menu-btn { display: block; }
-    header .btn { display: none; }
-    .hero-inner { grid-template-columns: 1fr; padding-bottom: 90px; }
-    .hero-visual { min-height: 320px; }
-    .cards { grid-template-columns: 1fr; }
+  @media print {
+    @page { margin:0; }
+    body { background:#fff; }
+    .wrap { display:block; padding:0; }
+    .no-print { display:none !important; }
+    .card { border:0; padding:0; }
+    #receipt { border:0; width:72mm; padding:2mm; }
   }
 </style>
 </head>
 <body>
+<div class="wrap">
+  <section class="card no-print">
+    <h1>New order</h1>
+    <form id="form" autocomplete="off">
+      <label for="name">Customer name</label>
+      <input id="name" required>
 
-<header>
-  <a class="brand" href="#">
-    <!-- Placeholder logo: replace with the official logo file (<img src="logo.svg">) -->
-    <svg viewBox="0 0 64 64" aria-hidden="true">
-      <path d="M32 6c-12 0-20 9-20 20 0 7 3 12 8 16v10h20V42c5-4 8-9 8-16C48 15 44 6 32 6z" fill="none" stroke="#1F7F88" stroke-width="3"/>
-      <circle cx="32" cy="26" r="9" fill="#fff" stroke="#1F7F88" stroke-width="3"/>
-      <circle cx="32" cy="26" r="4.5" fill="#5FC1C8"/>
-    </svg>
-    <div>
-      <div class="brand-name">MindSee</div>
-      <div class="brand-tag">Train Your Mind. See More.</div>
+      <div class="row">
+        <div>
+          <label for="qty">Quantity</label>
+          <input id="qty" type="number" min="1" step="1" inputmode="numeric" required>
+        </div>
+        <div>
+          <label for="total">Total amount (₱)</label>
+          <input id="total" type="number" min="0" step="0.01" inputmode="decimal" required>
+        </div>
+      </div>
+
+      <label for="flavors">Flavors</label>
+      <textarea id="flavors" rows="2" placeholder="e.g. 2 Chocolate, 1 Ube, 3 Matcha" required></textarea>
+
+      <label for="location">Location / delivery address</label>
+      <input id="location" required>
+
+      <div class="actions">
+        <button type="submit">Generate receipt</button>
+        <button type="button" class="secondary" id="print">Print</button>
+        <button type="button" class="secondary" id="clear">Clear</button>
+      </div>
+    </form>
+
+    <details>
+      <summary>Shop details (shown on receipt)</summary>
+      <label for="shop">Shop name</label>
+      <input id="shop" placeholder="Lulay's Special Butchi">
+      <label for="footer">Footer message</label>
+      <input id="footer" placeholder="Thank you!">
+    </details>
+
+    <details>
+      <summary>Recent orders (saved on this device)</summary>
+      <ul class="hist" id="hist"></ul>
+    </details>
+  </section>
+
+  <section class="card">
+    <div id="receipt">
+      <div class="c big" id="r-shop">Your Shop Name</div>
+      <div class="c" id="r-date"></div>
+      <div class="c" id="r-no"></div>
+      <hr>
+      <div class="line"><span>Customer</span><span id="r-name">—</span></div>
+      <div class="line"><span>Location</span><span id="r-loc">—</span></div>
+      <hr>
+      <div>Flavors:</div>
+      <div class="wrapt" id="r-flav">—</div>
+      <div class="line"><span>Quantity</span><span id="r-qty">—</span></div>
+      <hr>
+      <div class="line total"><span>TOTAL</span><span id="r-total">₱0.00</span></div>
+      <hr>
+      <div class="c" id="r-footer">Thank you!</div>
     </div>
-  </a>
+  </section>
+</div>
 
-  <nav id="nav">
-    <a class="active" href="#">Home</a>
-    <a href="#">About</a>
-    <a href="#">Programs</a>
-    <a href="#videos">Videos</a>
-    <a href="#">FAQ</a>
-    <a href="#">Contact</a>
-  </nav>
+<script>
+const $ = id => document.getElementById(id);
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+};
+const peso = n => '₱' + Number(n || 0).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const fmtDate = d => new Date(d).toLocaleString('en-PH', { dateStyle: 'medium', timeStyle: 'short' });
 
-  <a class="btn btn-enroll" href="#">Enroll Now →</a>
-  <button class="menu-btn" aria-label="Menu" onclick="document.getElementById('nav').classList.toggle('open')">☰</button>
-</header>
+function renderShop() {
+  $('r-shop').textContent = $('shop').value.trim() || 'Your Shop Name';
+  $('r-footer').textContent = $('footer').value.trim() || 'Thank you!';
+}
 
-<section class="hero">
-  <div class="hero-inner">
-    <div>
-      <span class="pill">MIND TRAINING • LEARNING • DISCOVERY</span>
-      <h1>It’s Not Magic.<br>It’s a <em>Muscle.</em></h1>
-      <p class="lead">Discover the power of your mind through unique training experiences that challenge the way you see the world.</p>
-      <div class="cta-row">
-        <a class="btn btn-primary" href="#">Explore Our Programs →</a>
-        <a class="btn btn-outline" href="#videos">▶ Watch Our Videos</a>
-      </div>
-    </div>
+function renderReceipt(o) {
+  renderShop();
+  $('r-date').textContent = fmtDate(o.date);
+  $('r-no').textContent = 'Receipt #' + o.no;
+  $('r-name').textContent = o.name;
+  $('r-loc').textContent = o.location;
+  $('r-flav').textContent = o.flavors;
+  $('r-qty').textContent = o.qty;
+  $('r-total').textContent = peso(o.total);
+}
 
-    <div class="hero-visual">
-      <!-- SVG decorations -->
-      <svg class="deco bulb" viewBox="0 0 64 64" fill="none" stroke="#E8A33D" stroke-width="3" stroke-linecap="round">
-        <path d="M32 12c-8 0-14 6-14 14 0 5 3 8 5 11 1 2 1 4 1 6h16c0-2 0-4 1-6 2-3 5-6 5-11 0-8-6-14-14-14z"/>
-        <path d="M26 46h12M28 52h8M32 2v4M10 14l3 3M54 14l-3 3M4 30h4M56 30h4"/>
-      </svg>
-      <svg class="deco brain" viewBox="0 0 64 64" fill="none" stroke="#1F7F88" stroke-width="3" stroke-linecap="round">
-        <path d="M24 12c-6 0-10 4-10 9-4 1-6 5-5 9-3 3-3 8 1 11 0 5 4 9 9 8 2 4 8 5 12 2V14c-2-2-4-2-7-2zM40 12c6 0 10 4 10 9 4 1 6 5 5 9 3 3 3 8-1 11 0 5-4 9-9 8-2 4-8 5-12 2"/>
-      </svg>
-      <svg class="deco spark" viewBox="0 0 64 64" stroke="#E8A33D" stroke-width="6" stroke-linecap="round">
-        <path d="M18 8l8 20M40 20l18 10M32 6l4 12"/>
-      </svg>
+function renderHistory() {
+  const list = store.get('orders', []);
+  $('hist').innerHTML = '';
+  list.slice(0, 30).forEach((o, i) => {
+    const li = document.createElement('li');
+    const left = document.createElement('span');
+    left.textContent = `#${o.no} · ${o.name} · ${peso(o.total)}`;
+    const a = document.createElement('a');
+    a.textContent = 'View';
+    a.onclick = () => { renderReceipt(o); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+    li.append(left, a);
+    $('hist').appendChild(li);
+  });
+}
 
-      <div class="photo-frame">
-        <!-- Replace with the real photo: <img src="images/hero.jpg" alt="Child wearing a MindSee blindfold"> -->
-        <span>Hero photo<br><small>(replace with image)</small></span>
-      </div>
-    </div>
-  </div>
-</section>
+$('form').addEventListener('submit', e => {
+  e.preventDefault();
+  const no = store.get('counter', 0) + 1;
+  store.set('counter', no);
+  const o = {
+    no: String(no).padStart(4, '0'),
+    date: Date.now(),
+    name: $('name').value.trim(),
+    qty: $('qty').value,
+    flavors: $('flavors').value.trim(),
+    location: $('location').value.trim(),
+    total: parseFloat($('total').value || 0)
+  };
+  const list = store.get('orders', []);
+  list.unshift(o);
+  store.set('orders', list.slice(0, 200));
+  renderReceipt(o);
+  renderHistory();
+});
 
-<section class="videos" id="videos">
-  <h2>See <em>Mind Training</em> in Action</h2>
-  <p class="sub">Real experiences. Real skills. Real possibilities.</p>
+$('print').onclick = () => window.print();
+$('clear').onclick = () => { $('form').reset(); };
+['shop', 'footer'].forEach(id => {
+  $(id).value = store.get(id, '');
+  $(id).addEventListener('input', () => { store.set(id, $(id).value); renderShop(); });
+});
 
-  <div class="cards">
-    <article class="card">
-      <div class="thumb">
-        <!-- <img src="images/video1.jpg" alt=""> -->
-        <button class="play" aria-label="Play video: MindSee Experience"></button>
-      </div>
-      <div class="card-body">
-        <h3>MindSee Experience</h3>
-        <p>See how mind training opens up new possibilities!</p>
-      </div>
-    </article>
-
-    <article class="card">
-      <div class="thumb">
-        <!-- <img src="images/video2.jpg" alt=""> -->
-        <button class="play" aria-label="Play video: MindSee on Studio 512"></button>
-      </div>
-      <div class="card-body">
-        <h3>MindSee on Studio 512</h3>
-        <p>MindSee Academy featured on Austin TV!</p>
-      </div>
-    </article>
-
-    <article class="card">
-      <div class="thumb">
-        <!-- <img src="images/video3.jpg" alt=""> -->
-        <button class="play" aria-label="Play video: MindSee in Action"></button>
-      </div>
-      <div class="card-body">
-        <h3>MindSee in Action</h3>
-        <p>Training focus, awareness, and confidence!</p>
-      </div>
-    </article>
-  </div>
-</section>
-
-<footer>Redesign mockup for analysis purposes only.</footer>
-
+renderShop();
+renderHistory();
+$('r-date').textContent = fmtDate(Date.now());
+</script>
 </body>
 </html>
