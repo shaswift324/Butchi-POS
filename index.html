@@ -167,10 +167,11 @@ function resetItems() {
 
 /* ---------- Receipt ---------- */
 function renderShop() {
-  $('r-shop').textContent = $('shop').value.trim() || 'Lulay\'s Special Butchi';
-  $('r-footer').textContent = $('footer').value.trim() || 'Thank you! Merry Christmas & Happy New Year!';
-    $('r-footer').textContent = $('footer').value.trim() || 'ORDER NOW! Call or Text 0930-073-6523 | 0935-219-0638';
-
+  $('r-shop').textContent = $('shop').value.trim() || "Lulay's Special Butchi";
+  const thanks = $('footer').value.trim() || 'Thank you! Merry Christmas & Happy New Year!';
+  const order = 'WANT TO ORDER? Call or Text 0930-073-6523 | 0935-219-0638';
+  $('r-footer').classList.add('wrapt');
+  $('r-footer').textContent = thanks + '\n' + order;
 }
 
 function renderReceipt(o) {
