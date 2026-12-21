@@ -85,7 +85,7 @@
       <label for="shop">Shop name</label>
       <input id="shop" placeholder="Lulay's Special Butchi">
       <label for="footer">Footer message</label>
-      <input id="footer" placeholder="Thank you!">
+      <input id="footer" placeholder="Thank you! Merry Christmas and Happy New Year!">
     </details>
 
     <details>
@@ -109,7 +109,7 @@
       <hr>
       <div class="line total"><span>TOTAL</span><span id="r-total">₱0.00</span></div>
       <hr>
-      <div class="c" id="r-footer">Thank you!</div>
+      <div class="c" id="r-footer">Thank you! Merry Christmas and Happy New Year!</div>
     </div>
   </section>
 </div>
@@ -125,7 +125,7 @@ const fmtDate = d => new Date(d).toLocaleString('en-PH', { dateStyle: 'medium', 
 
 function renderShop() {
   $('r-shop').textContent = $('shop').value.trim() || 'Lulay\'s Special Butchi';
-  $('r-footer').textContent = $('footer').value.trim() || 'Thank you!';
+  $('r-footer').textContent = $('footer').value.trim() || 'Thank you! Merry Christmas and Happy New Year!';
 }
 
 function renderReceipt(o) {
