@@ -25,7 +25,7 @@
   .hist a { color:var(--accent); cursor:pointer; text-decoration:underline; }
 
   .item { border:1px solid var(--line); border-radius:10px; padding:10px; margin-top:10px; background:#fafaf9; }
-  .item .r1 { display:grid; grid-template-columns: 64px 1fr 110px 40px; gap:8px; }
+  .item .r1 { display:grid; grid-template-columns: 64px 1fr 40px; gap:8px; }
   .item .r2 { margin-top:8px; }
   .item .x { padding:0; background:#fee2e2; color:#b91c1c; }
   .small-label { font-size:12px; color:var(--muted); margin:0 0 2px; display:block; }
@@ -37,7 +37,6 @@
   #receipt hr { border:0; border-top:1px dashed #000; margin:8px 0; }
   #receipt .line { display:flex; justify-content:space-between; gap:8px; }
   #receipt .line span:last-child { text-align:right; }
-  #receipt .total { font-size:16px; font-weight:700; }
   #receipt .wrapt { white-space:pre-wrap; word-break:break-word; }
   #receipt .fl { padding-left:12px; font-size:12px; white-space:pre-wrap; word-break:break-word; margin-bottom:4px; }
 
@@ -68,9 +67,6 @@
         <button type="button" class="secondary" id="add">+ Add item</button>
       </div>
 
-      <label for="total">Total amount (₱) — auto-computed, pwede i-edit</label>
-      <input id="total" type="number" min="0" step="0.01" inputmode="decimal" required>
-
       <div class="actions">
         <button type="submit">Generate receipt</button>
         <button type="button" class="secondary" id="print">Print</button>
@@ -83,7 +79,7 @@
       <label for="shop">Shop name</label>
       <input id="shop" placeholder="Lulay's Special Butchi">
       <label for="footer">Footer message</label>
-      <input id="footer" placeholder="Thank you! Merry Christmas & Happy New Year!">
+      <input id="footer" placeholder="Thank you! Merry Christmas &amp; Happy New Year!">
     </details>
 
     <details>
@@ -98,15 +94,14 @@
       <div class="c" id="r-date"></div>
       <div class="c" id="r-no"></div>
       <hr>
-      <div class="line"><span>Customer</span><span id="r-name">—</span></div>
-      <div class="line"><span>Location</span><span id="r-loc">—</span></div>
-      <hr>
       <div id="r-items"></div>
       <hr>
       <div class="line"><span>Total qty</span><span id="r-qty">0</span></div>
-      <div class="line total"><span>TOTAL</span><span id="r-total">₱0.00</span></div>
       <hr>
-      <div class="c" id="r-footer">Thank you! Merry Christmas & Happy New Year!</div>
+      <div class="line"><span>Customer</span><span id="r-name">—</span></div>
+      <div class="line"><span>Location</span><span id="r-loc">—</span></div>
+      <hr>
+      <div class="c wrapt" id="r-footer"></div>
     </div>
   </section>
 </div>
@@ -117,7 +112,6 @@ const store = {
   get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch { return d; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
 };
-const peso = n => '₱' + Number(n || 0).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const fmtDate = d => new Date(d).toLocaleString('en-PH', { dateStyle: 'medium', timeStyle: 'short' });
 
 /* ---------- Item rows ---------- */
@@ -128,7 +122,6 @@ function addItem(data = {}) {
     <div class="r1">
       <div><span class="small-label">Qty</span><input class="i-qty" type="number" min="1" step="1" inputmode="numeric" value="${data.qty ?? 1}"></div>
       <div><span class="small-label">Item</span><input class="i-desc" placeholder="e.g. Box ng Mix"></div>
-      <div><span class="small-label">Amount (₱)</span><input class="i-amt" type="number" min="0" step="0.01" inputmode="decimal"></div>
       <div style="align-self:end"><button type="button" class="x" title="Remove">✕</button></div>
     </div>
     <div class="r2">
@@ -136,12 +129,10 @@ function addItem(data = {}) {
       <input class="i-flav" placeholder="e.g. Ube Cheese, Monggo">
     </div>`;
   row.querySelector('.i-desc').value = data.desc ?? '';
-  row.querySelector('.i-amt').value = data.amount ?? '';
   row.querySelector('.i-flav').value = data.flavors ?? '';
   row.querySelector('.x').onclick = () => {
-    if ($('items').children.length > 1) { row.remove(); calc(); }
+    if ($('items').children.length > 1) row.remove();
   };
-  row.querySelector('.i-amt').addEventListener('input', calc);
   $('items').appendChild(row);
 }
 
@@ -149,20 +140,13 @@ function readItems() {
   return [...$('items').children].map(r => ({
     qty: parseInt(r.querySelector('.i-qty').value, 10) || 0,
     desc: r.querySelector('.i-desc').value.trim(),
-    flavors: r.querySelector('.i-flav').value.trim(),
-    amount: parseFloat(r.querySelector('.i-amt').value) || 0
-  })).filter(i => i.desc || i.flavors || i.amount);
-}
-
-function calc() {
-  const sum = [...$('items').children].reduce((s, r) => s + (parseFloat(r.querySelector('.i-amt').value) || 0), 0);
-  $('total').value = sum ? sum.toFixed(2) : '';
+    flavors: r.querySelector('.i-flav').value.trim()
+  })).filter(i => i.desc || i.flavors);
 }
 
 function resetItems() {
   $('items').innerHTML = '';
   addItem();
-  calc();
 }
 
 /* ---------- Receipt ---------- */
@@ -170,14 +154,13 @@ function renderShop() {
   $('r-shop').textContent = $('shop').value.trim() || "Lulay's Special Butchi";
   const thanks = $('footer').value.trim() || 'Thank you! Merry Christmas & Happy New Year!';
   const order = 'WANT TO ORDER? Call or Text 0930-073-6523 | 0935-219-0638';
-  $('r-footer').classList.add('wrapt');
   $('r-footer').textContent = thanks + '\n' + order;
 }
 
 function renderReceipt(o) {
   renderShop();
   // Older saved orders used a single flavors/qty field
-  const items = o.items || [{ qty: o.qty, desc: o.flavors, flavors: '', amount: o.total }];
+  const items = o.items || [{ qty: o.qty, desc: o.flavors, flavors: '' }];
   $('r-date').textContent = fmtDate(o.date);
   $('r-no').textContent = 'Receipt #' + o.no;
   $('r-name').textContent = o.name;
@@ -187,12 +170,7 @@ function renderReceipt(o) {
   box.innerHTML = '';
   items.forEach(i => {
     const line = document.createElement('div');
-    line.className = 'line';
-    const l = document.createElement('span');
-    l.textContent = `${i.qty}x ${i.desc || ''}`.trim();
-    const r = document.createElement('span');
-    r.textContent = i.amount ? peso(i.amount) : '';
-    line.append(l, r);
+    line.textContent = `${i.qty}x ${i.desc || ''}`.trim();
     box.appendChild(line);
     if (i.flavors) {
       const f = document.createElement('div');
@@ -203,7 +181,6 @@ function renderReceipt(o) {
   });
 
   $('r-qty').textContent = items.reduce((s, i) => s + (Number(i.qty) || 0), 0);
-  $('r-total').textContent = peso(o.total);
 }
 
 function renderHistory() {
@@ -212,7 +189,7 @@ function renderHistory() {
   list.slice(0, 30).forEach(o => {
     const li = document.createElement('li');
     const left = document.createElement('span');
-    left.textContent = `#${o.no} · ${o.name} · ${peso(o.total)}`;
+    left.textContent = `#${o.no} · ${o.name}`;
     const a = document.createElement('a');
     a.textContent = 'View';
     a.onclick = () => { renderReceipt(o); window.scrollTo({ top: 0, behavior: 'smooth' }); };
@@ -233,8 +210,7 @@ $('form').addEventListener('submit', e => {
     date: Date.now(),
     name: $('name').value.trim(),
     location: $('location').value.trim(),
-    items,
-    total: parseFloat($('total').value || 0)
+    items
   };
   const list = store.get('orders', []);
   list.unshift(o);
